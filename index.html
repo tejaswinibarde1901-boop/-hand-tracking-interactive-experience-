@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Gesture Playground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Camera Canvas Layer -->
+    <video id="videoElement" autoplay playsinline></video>
+    <canvas id="mainCanvas"></canvas>
+    <canvas id="threeDCanvas"></canvas>
+
+    <!-- UI Overlay -->
+    <div id="ui-overlay">
+        <!-- Header -->
+        <header class="glass-panel">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h1>AI GESTURE PLAYGROUND</h1>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="trackingStatus"></div>
+                <span id="trackingText">Initializing...</span>
+            </div>
+        </header>
+
+        <!-- Mode Selector -->
+        <div class="mode-selector glass-panel">
+            <h3>INTERACTION MODES</h3>
+            <div class="mode-grid">
+                <button class="mode-btn active" data-mode="air-drawing">
+                    <div class="mode-icon">✏️</div>
+                    <span>Air Drawing</span>
+                </button>
+                <button class="mode-btn" data-mode="shape-creator">
+                    <div class="mode-icon">⬡</div>
+                    <span>Shape Creator</span>
+                </button>
+                <button class="mode-btn" data-mode="particle-painter">
+                    <div class="mode-icon">✨</div>
+                    <span>Particle Painter</span>
+                </button>
+                <button class="mode-btn" data-mode="3d-sculpting">
+                    <div class="mode-icon">🧊</div>
+                    <span>3D Sculpting</span>
+                </button>
+                <button class="mode-btn" data-mode="gesture-cursor">
+                    <div class="mode-icon">👆</div>
+                    <span>Gesture Cursor</span>
+                </button>
+                <button class="mode-btn" data-mode="ai-recognition">
+                    <div class="mode-icon">🤖</div>
+                    <span>AI Recognition</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Instructions Panel -->
+        <div class="instructions-panel glass-panel">
+            <h3 id="modeTitle">AIR DRAWING</h3>
+            <div id="instructionsList">
+                <div class="instruction-item">
+                    <span class="gesture-icon">☝️</span>
+                    <span>Point finger to draw</span>
+                </div>
+                <div class="instruction-item">
+                    <span class="gesture-icon">✊</span>
+                    <span>Fist to erase</span>
+                </div>
+                <div class="instruction-item">
+                    <span class="gesture-icon">✌️</span>
+                    <span>Two fingers to change color</span>
+                </div>
+                <div class="instruction-item">
+                    <span class="gesture-icon">🖐️</span>
+                    <span>Open palm to clear</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gesture Indicator -->
+        <div class="gesture-indicator glass-panel">
+            <div class="gesture-label">DETECTED GESTURE</div>
+            <div class="gesture-display" id="gestureDisplay">
+                <span class="gesture-emoji">👋</span>
+                <span class="gesture-name">Ready</span>
+            </div>
+        </div>
+
+        <!-- Color Palette (for Air Drawing) -->
+        <div class="color-palette glass-panel" id="colorPalette" style="display: none;">
+            <div class="color-swatch active" data-color="#00ffff" style="background: #00ffff;"></div>
+            <div class="color-swatch" data-color="#ff00ff" style="background: #ff00ff;"></div>
+            <div class="color-swatch" data-color="#ffff00" style="background: #ffff00;"></div>
+            <div class="color-swatch" data-color="#00ff88" style="background: #00ff88;"></div>
+            <div class="color-swatch" data-color="#ff6b6b" style="background: #ff6b6b;"></div>
+            <div class="color-swatch" data-color="#ffffff" style="background: #ffffff;"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-panel glass-panel">
+            <button class="control-btn" id="clearBtn">
+                <span>🗑️</span> Clear
+            </button>
+            <button class="control-btn" id="screenshotBtn">
+                <span>📸</span> Screenshot
+            </button>
+            <button class="control-btn" id="soundToggle">
+                <span id="soundIcon">🔊</span> Sound
+            </button>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="welcome-screen">
+            <div class="welcome-content glass-panel">
+                <h1>AI GESTURE PLAYGROUND</h1>
+                <p>An experimental interface for gesture-based interaction</p>
+                <div class="welcome-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">🎨</div>
+                        <span>6 Interactive Modes</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">👋</div>
+                        <span>Real-time Hand Tracking</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">✨</div>
+                        <span>AI-Powered Recognition</span>
+                    </div>
+                </div>
+                <button class="start-btn" id="startBtn">
+                    <span>START EXPERIENCE</span>
+                    <div class="btn-glow"></div>
+                </button>
+                <p class="camera-note">Camera access required for hand tracking</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background Effects -->
+    <div class="bg-gradient"></div>
+    <canvas id="bgParticles"></canvas>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+    
+    <script src="src/utils.js"></script>
+    <script src="src/handTracking.js"></script>
+    <script src="src/gestureRecognition.js"></script>
+    <script src="src/particleSystem.js"></script>
+    <script src="src/airDrawing.js"></script>
+    <script src="src/shapeCreator.js"></script>
+    <script src="src/particlePainter.js"></script>
+    <script src="src/object3D.js"></script>
+    <script src="src/gestureCursor.js"></script>
+    <script src="src/aiRecognition.js"></script>
+    <script src="src/uiController.js"></script>
+    <script src="src/soundEngine.js"></script>
+    <script src="src/tutorial.js"></script>
+    <script src="src/performanceMonitor.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
